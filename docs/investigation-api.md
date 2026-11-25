@@ -565,13 +565,13 @@ The following cannot be established from the stored data. The API must not prese
 | Representation | `Cache-Control` | Validators |
 |---|---|---|
 | Closed episodes, their static contexts and evidence, static versions, rule versions, bounding boxes, responses | `private, max-age=86400` (they do not change, except as noted below) | Strong `ETag`; `Last-Modified` = `closed_at` or the record's own time |
-| Open episodes, collections, clusters, counts | `private, max-age=30` (one collection interval) | Strong `ETag` |
-| Any response to a request with `include` | `private, max-age=30` (one collection interval) | Strong `ETag` |
+| Open episodes, collections, clusters, counts | `private, max-age=<fetch interval>` (30 seconds by default) | Strong `ETag` |
+| Any response to a request with `include` | `private, max-age=<fetch interval>` (30 seconds by default) | Strong `ETag` |
 
 - `private` keeps shared caches from storing authenticated data.
 - The `ETag` is a hash of the response body, and a matching `If-None-Match` returns `304`.
 - A closed episode's `previous_episode_count` drops when retention deletes an earlier episode of the same identity (D28), and its `ETag` changes with it. A day of staleness is acceptable for that count, so closed episodes keep `max-age=86400`.
-- A response is only as fresh as its most changeable part. An immutable resource can include resources that change, such as its `server` or `agency`, so a request with `include` gets `max-age=30`, whatever names it requests. Caching too short costs one extra request when a client asks again; caching too long silently returns outdated data. Because the rule doesn't depend on which names an endpoint can include, it stays correct as new loaders are added.
+- A response is only as fresh as its most changeable part. An immutable resource can include resources that change, such as its `server` or `agency`, so a request with `include` gets the short cache, one fetch interval, whatever names it requests. Caching too short costs one extra request when a client asks again; caching too long silently returns outdated data. Because the rule doesn't depend on which names an endpoint can include, it stays correct as new loaders are added.
 - An endpoint may keep `max-age=86400` with `include` only when every resource it can include is immutable. Its handler then says so in a comment, so the choice isn't mistaken for a bug or broken by a later include.
 
 ### Hypermedia links
